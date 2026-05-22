@@ -33,6 +33,7 @@ from .data.generate import SimConfig, generate_synthetic_data_v2
 from .data.io import save_raw_data
 from .logging import get_logger
 from .preprocess import preprocess
+from .report import build_report
 from .viz.dag import render_dag
 from .viz.plots import (
     circadian_stress,
@@ -180,6 +181,9 @@ def run(config: PipelineConfig | None = None) -> dict[str, Path]:
             grid.round(3).to_string(), cfg.results_dir / "power_grid.txt"
         )
         artefacts["fig_power"] = power_heatmap(grid, fig_dir / "power.png")
+
+    log.info("Building markdown report")
+    artefacts["report"] = build_report(cfg.results_dir)
 
     log.info("Done. Wrote %d artefacts to %s", len(artefacts), cfg.results_dir)
     return artefacts

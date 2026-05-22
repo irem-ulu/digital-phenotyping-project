@@ -73,5 +73,16 @@ def power(
     rprint(grid)
 
 
+@app.command()
+def report(
+    results: Path = typer.Option(Path("results")),
+) -> None:
+    """Re-assemble REPORT.md from existing results/ artefacts."""
+    from .report import build_report
+
+    path = build_report(results)
+    rprint(f"[green]wrote[/green] {path}")
+
+
 if __name__ == "__main__":
     app()
