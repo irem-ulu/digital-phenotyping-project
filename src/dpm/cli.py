@@ -84,5 +84,21 @@ def report(
     rprint(f"[green]wrote[/green] {path}")
 
 
+@app.command()
+def compare(
+    seed: int = typer.Option(42),
+    out: Path = typer.Option(Path("results/legacy_vs_new.txt")),
+) -> None:
+    """Run prototype OLS and new mixed-effects on the same legacy dataset."""
+    from .legacy import compare_on_legacy_data, render_comparison
+
+    res = compare_on_legacy_data(seed=seed)
+    text = render_comparison(res)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(text)
+    rprint(text)
+    rprint(f"[green]wrote[/green] {out}")
+
+
 if __name__ == "__main__":
     app()
