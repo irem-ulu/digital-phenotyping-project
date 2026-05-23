@@ -44,7 +44,6 @@ from .viz.plots import (
     stress_vs_outside,
 )
 
-
 log = get_logger()
 
 

@@ -39,7 +39,10 @@ target-version = "py39"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
-ignore = ["E501"]
+ignore = [
+    "E501",  # long lines, formatted by hand for tables/comments
+    "B008",  # typer.Option() in defaults is the documented pattern
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

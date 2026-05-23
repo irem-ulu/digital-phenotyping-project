@@ -14,7 +14,6 @@ import numpy as np
 import pandas as pd
 import seaborn as sns
 
-
 sns.set_theme(context="notebook", style="whitegrid", palette="muted")
 
 
@@ -30,7 +29,7 @@ def _save(fig: plt.Figure, out_path: str | Path) -> Path:
 def circadian_stress(df: pd.DataFrame, out_path: str | Path) -> Path:
     """Average stress by time bin, overlaid by participant + group mean."""
     fig, ax = plt.subplots(figsize=(8, 5))
-    for p, sub in df.groupby("Participant"):
+    for _p, sub in df.groupby("Participant"):
         ax.plot(
             sub.groupby("TimeBin")["Stress"].mean(),
             color="grey",
@@ -66,7 +65,7 @@ def stress_vs_outside(df: pd.DataFrame, out_path: str | Path) -> Path:
         alpha=0.6,
     )
     # Add a per-group regression line for visual aid.
-    for g, sub in df.groupby("CompulsionGroup"):
+    for _g, sub in df.groupby("CompulsionGroup"):
         if len(sub) > 1:
             z = np.polyfit(sub["OutsideTime"], sub["Stress"], 1)
             xs = np.linspace(sub["OutsideTime"].min(), sub["OutsideTime"].max(), 30)

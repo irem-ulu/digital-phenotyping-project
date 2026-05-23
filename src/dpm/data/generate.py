@@ -32,7 +32,6 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-
 COLUMNS = ["Participant", "Day", "TimeBin", "Stress", "OutsideTime", "Compulsions"]
 
 

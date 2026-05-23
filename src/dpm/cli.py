@@ -15,8 +15,8 @@ from rich import print as rprint
 from .data.generate import SimConfig, generate_synthetic_data_v2
 from .data.io import save_raw_data
 from .logging import get_logger
-from .pipeline import PipelineConfig, run as run_pipeline
-
+from .pipeline import PipelineConfig
+from .pipeline import run as run_pipeline
 
 app = typer.Typer(no_args_is_help=True, help="digital-phenotyping-mock CLI")
 log = get_logger()

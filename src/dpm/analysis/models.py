@@ -42,7 +42,7 @@ class FitResult:
     n_groups: int | None = None
 
     @classmethod
-    def from_ols(cls, name: str, formula: str, fit: Any) -> "FitResult":
+    def from_ols(cls, name: str, formula: str, fit: Any) -> FitResult:
         return cls(
             name=name,
             formula=formula,
@@ -57,7 +57,7 @@ class FitResult:
         )
 
     @classmethod
-    def from_mixed(cls, name: str, formula: str, fit: Any) -> "FitResult":
+    def from_mixed(cls, name: str, formula: str, fit: Any) -> FitResult:
         # MixedLM has no AIC/BIC by default (REML); compute via -2*ll if possible.
         try:
             aic = float(fit.aic)

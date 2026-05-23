@@ -19,7 +19,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-
 SECTION_ORDER: list[tuple[str, str]] = [
     ("Dataset", "intro"),
     ("Why multilevel: ICCs", "icc.txt"),

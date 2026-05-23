@@ -13,7 +13,6 @@ from matplotlib.patches import FancyArrowPatch
 
 from ..data.generate import CAUSAL_DAG
 
-
 # Hand-laid coordinates — keep nodes from overlapping and group the
 # person-level latents on the left, observed time-varying outcomes on
 # the right.
