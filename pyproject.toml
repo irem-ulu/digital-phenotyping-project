@@ -29,6 +29,9 @@ dev = [
     "ruff>=0.4",
     "pre-commit>=3",
 ]
+dashboard = [
+    "streamlit>=1.30",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]

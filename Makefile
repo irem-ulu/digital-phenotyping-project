@@ -1,4 +1,4 @@
-.PHONY: setup test lint fmt run report compare power clean
+.PHONY: setup test lint fmt run report compare power dashboard clean
 
 PY ?= python3
 VENV ?= .venv
@@ -31,6 +31,9 @@ compare:
 
 power:
 	$(BIN)/dpm power
+
+dashboard:
+	$(BIN)/streamlit run dashboard/app.py
 
 clean:
 	rm -rf results/ data/raw_data.csv .pytest_cache .ruff_cache
