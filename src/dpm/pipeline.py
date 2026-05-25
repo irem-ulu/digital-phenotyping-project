@@ -182,7 +182,7 @@ def run(config: PipelineConfig | None = None) -> dict[str, Path]:
         artefacts["fig_power"] = power_heatmap(grid, fig_dir / "power.png")
 
     log.info("Building markdown report")
-    artefacts["report"] = build_report(cfg.results_dir)
+    artefacts["report"] = build_report(cfg.results_dir, data_path=cfg.data_path)
 
     log.info("Done. Wrote %d artefacts to %s", len(artefacts), cfg.results_dir)
     return artefacts
