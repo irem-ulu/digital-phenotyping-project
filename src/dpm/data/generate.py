@@ -12,7 +12,7 @@ Two generators live here:
 
   1. **Person-level random intercepts** for stress, outside time and
      compulsions. The prototype only varied the base stress; here, every
-     ppl has their own trait level for each outcome plus a shared
+     participant has their own trait level for each outcome plus a shared
      correlated component (anxious people stay inside more *and*
      compulse more).
   2. **AR(1) within-person stress dynamics** — your stress at 11am is
