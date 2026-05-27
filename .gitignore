@@ -185,4 +185,5 @@ cython_debug/
 .DS_Store
 results/
 data/raw_data.csv
+!data/sample_small.csv
 .claude/
