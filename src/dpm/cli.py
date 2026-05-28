@@ -78,6 +78,9 @@ def run(
     )
     artefacts = run_pipeline(cfg)
     rprint(f"[green]wrote {len(artefacts)} artefacts to {results}/[/green]")
+    report_path = artefacts.get("report")
+    if report_path is not None:
+        rprint(f"[cyan]open[/cyan] {report_path} to see the assembled writeup")
 
 
 @app.command()
