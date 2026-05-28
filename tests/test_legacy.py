@@ -4,17 +4,19 @@ import warnings
 
 from dpm.legacy import _legacy_ols, compare_on_legacy_data, render_comparison
 
+EXPECTED_MODELS = {"stress_model", "compulsion_model", "interaction_model", "lag_model"}
+
 
 def test_legacy_ols_returns_expected_models():
     res = compare_on_legacy_data(seed=42)
-    assert set(res["ols"].keys()) == {"stress_model", "compulsion_model", "interaction_model", "lag_model"}
-    assert set(res["mixed"].keys()) == {"stress_model", "compulsion_model", "lag_model"}
+    assert set(res["ols"].keys()) == EXPECTED_MODELS
+    assert set(res["mixed"].keys()) == EXPECTED_MODELS
 
 
 def test_render_comparison_includes_each_model():
     res = compare_on_legacy_data(seed=42)
     text = render_comparison(res)
-    for model in ("stress_model", "compulsion_model", "lag_model"):
+    for model in EXPECTED_MODELS:
         assert model in text
     assert "OLS:" in text
     assert "Mixed:" in text

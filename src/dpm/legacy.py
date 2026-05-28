@@ -70,6 +70,13 @@ def _new_mixed(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
             groups=df["Participant"],
         ).fit(method="lbfgs")
 
+        interaction = smf.mixedlm(
+            "Stress ~ OutsideTime_within * TimeBin * CompulsionGroup "
+            "+ OutsideTime_between",
+            data=df,
+            groups=df["Participant"],
+        ).fit(method="lbfgs")
+
         df_lag = df.copy()
         df_lag["PrevStress_within"] = df_lag.groupby("Participant")["Stress_within"].shift(1)
         df_lag = df_lag.dropna(subset=["PrevStress_within"])
@@ -85,6 +92,9 @@ def _new_mixed(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
         ),
         "compulsion_model": pd.DataFrame(
             {"beta": compulsion.params, "se": compulsion.bse, "p": compulsion.pvalues}
+        ),
+        "interaction_model": pd.DataFrame(
+            {"beta": interaction.params, "se": interaction.bse, "p": interaction.pvalues}
         ),
         "lag_model": pd.DataFrame(
             {"beta": lag.params, "se": lag.bse, "p": lag.pvalues}
@@ -107,7 +117,7 @@ def compare_on_legacy_data(seed: int = 42) -> dict[str, pd.DataFrame]:
 def render_comparison(results: dict[str, dict[str, pd.DataFrame]]) -> str:
     """Render the comparison to a single human-readable string."""
     lines = ["Prototype OLS vs reanalysis MixedLM on the legacy 10×3×12 dataset", "=" * 70, ""]
-    for model in ("stress_model", "compulsion_model", "lag_model"):
+    for model in ("stress_model", "compulsion_model", "interaction_model", "lag_model"):
         lines.append(f"### {model}")
         lines.append("OLS:")
         lines.append(results["ols"][model].round(3).to_string())
