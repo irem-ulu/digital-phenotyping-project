@@ -12,6 +12,7 @@ from pathlib import Path
 import typer
 from rich import print as rprint
 
+from . import __version__
 from .data.generate import SimConfig, generate_synthetic_data_v2
 from .data.io import save_raw_data
 from .logging import get_logger
@@ -20,6 +21,26 @@ from .pipeline import run as run_pipeline
 
 app = typer.Typer(no_args_is_help=True, help="digital-phenotyping-mock CLI")
 log = get_logger()
+
+
+def _version_cb(value: bool) -> None:
+    if value:
+        rprint(f"dpm {__version__}")
+        raise typer.Exit()
+
+
+@app.callback()
+def _root(
+    version: bool = typer.Option(
+        False,
+        "--version",
+        "-V",
+        callback=_version_cb,
+        is_eager=True,
+        help="Show version and exit.",
+    ),
+) -> None:
+    """digital-phenotyping-mock CLI."""
 
 
 @app.command()
