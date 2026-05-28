@@ -56,7 +56,10 @@ def simulate(
         SimConfig(n_participants=n, n_days=days, n_bins=bins, seed=seed)
     )
     path = save_raw_data(df, out)
-    rprint(f"[green]wrote[/green] {path}  ({df.shape[0]} rows, {df['Participant'].nunique()} ppl)")
+    rprint(
+        f"[green]wrote[/green] {path}  "
+        f"({df.shape[0]} rows, {df['Participant'].nunique()} participants)"
+    )
 
 
 @app.command()
