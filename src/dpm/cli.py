@@ -112,6 +112,37 @@ def report(
 
 
 @app.command()
+def describe(
+    data: Path = typer.Option(
+        Path("data/raw_data.csv"),
+        help="Path to a CSV with the expected EMA columns.",
+    ),
+) -> None:
+    """Print pooled correlations and ICCs for an existing data file.
+
+    Quick way to check whether your data has enough between-person
+    variance to justify the multilevel machinery, without running the
+    whole pipeline.
+    """
+    if not data.exists():
+        rprint(f"[red]no such file:[/red] {data}")
+        raise typer.Exit(code=1)
+
+    import pandas as pd
+
+    from .analysis.descriptives import correlations, icc_table
+    from .preprocess import clean
+
+    df = clean(pd.read_csv(data))
+    rprint(f"[bold]rows[/bold]: {len(df)}  "
+           f"[bold]participants[/bold]: {df['Participant'].nunique()}")
+    rprint("\n[bold]Pooled correlations[/bold]")
+    rprint(correlations(df).round(3))
+    rprint("\n[bold]ICCs (variance attributable to person)[/bold]")
+    rprint(icc_table(df).round(3))
+
+
+@app.command()
 def compare(
     seed: int = typer.Option(42),
     out: Path = typer.Option(Path("results/legacy_vs_new.txt")),
