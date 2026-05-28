@@ -6,6 +6,9 @@ inspired by [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- `dpm describe` — quick pooled correlations + ICC table for a CSV.
+- `dpm --version` / `-V` flag.
+- `python -m dpm` entry point (parallel to the installed `dpm` script).
 - Streamlit dashboard (`dashboard/app.py`) — live mixed-effect refit
   on simulator slider changes. Install with `pip install -e .[dashboard]`.
 - `dpm compare` CLI command — runs the prototype's OLS and the new

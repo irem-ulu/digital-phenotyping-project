@@ -115,13 +115,15 @@ After `dpm run`, open `results/REPORT.md` for the assembled analysis.
 
 ```
 dpm simulate   write synthetic dataset (v2 generator)
+dpm describe   quick pooled correlations + ICC table for an existing CSV
 dpm run        full reanalysis pipeline; writes results/ + REPORT.md
 dpm compare    side-by-side prototype OLS vs new MixedLM on legacy seed
 dpm power      run only the simulation-based power grid
 dpm report     re-stitch REPORT.md from existing results/ files
+dpm --version  print the package version and exit
 ```
 
-`dpm run --help` for all options.
+`dpm run --help` (or `python -m dpm run --help`) for all options.
 
 ---
 
