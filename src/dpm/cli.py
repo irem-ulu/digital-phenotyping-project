@@ -130,7 +130,11 @@ def describe(
 
     import pandas as pd
 
-    from .analysis.descriptives import correlations, icc_table
+    from .analysis.descriptives import (
+        correlations,
+        icc_table,
+        within_between_correlations,
+    )
     from .preprocess import clean
 
     df = clean(pd.read_csv(data))
@@ -140,6 +144,11 @@ def describe(
     rprint(correlations(df).round(3))
     rprint("\n[bold]ICCs (variance attributable to person)[/bold]")
     rprint(icc_table(df).round(3))
+    wb = within_between_correlations(df)
+    rprint("\n[bold]Between-person correlations[/bold]")
+    rprint(wb["between"].round(3))
+    rprint("\n[bold]Within-person correlations[/bold]")
+    rprint(wb["within"].round(3))
 
 
 @app.command()
