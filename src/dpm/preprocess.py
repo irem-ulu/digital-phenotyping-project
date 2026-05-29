@@ -81,10 +81,20 @@ def within_between_decompose(
     return df
 
 
-def preprocess(df: pd.DataFrame, n_bins: int = 12) -> pd.DataFrame:
+def preprocess(
+    df: pd.DataFrame,
+    n_bins: int = 12,
+    day_start_hour: float = 7.0,
+    day_length_hours: float = 12.0,
+) -> pd.DataFrame:
     """One-shot preprocess used by the pipeline."""
     df = clean(df)
-    df = add_time_features(df, n_bins=n_bins)
+    df = add_time_features(
+        df,
+        n_bins=n_bins,
+        day_start_hour=day_start_hour,
+        day_length_hours=day_length_hours,
+    )
     df = assign_compulsion_groups(df)
     df = add_trait_features(df)
     df = within_between_decompose(df, ["Stress", "OutsideTime", "Compulsions"])
