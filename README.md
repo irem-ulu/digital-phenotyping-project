@@ -1,5 +1,9 @@
 # digital-phenotyping-mock
 
+[![CI](https://github.com/kursadacar/digital-phenotyping-mock/actions/workflows/ci.yml/badge.svg)](https://github.com/kursadacar/digital-phenotyping-mock/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11-blue)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
+
 A reanalysis of a small synthetic EMA-style dataset on **stress**,
 **time spent outside**, and **compulsive behaviour**. Built on top of an
 earlier prototype, but with the methodology rewritten the way you would
