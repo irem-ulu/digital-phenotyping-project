@@ -1,230 +1,100 @@
 # digital-phenotyping-mock
 
-[![CI](https://github.com/kursadacar/digital-phenotyping-mock/actions/workflows/ci.yml/badge.svg)](https://github.com/kursadacar/digital-phenotyping-mock/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11-blue)
-![License: MIT](https://img.shields.io/badge/license-MIT-green)
+[![CI](https://github.com/irem-ulu/digital-phenotyping-mock/actions/workflows/ci.yml/badge.svg)](https://github.com/irem-ulu/digital-phenotyping-mock/actions/workflows/ci.yml)
 
-A reanalysis of a small synthetic EMA-style dataset on **stress**,
-**time spent outside**, and **compulsive behaviour**. Built on top of an
-earlier prototype, but with the methodology rewritten the way you would
-actually want it for nested, person-day-bin observational data.
+Practice project. I took a small EMA-style synthetic dataset (stress, time spent
+outside, compulsive behaviour) that I'd previously messed around with using
+plain OLS, and redid the analysis with mixed-effects models. The data is nested
+— observations within people, days within people — and pooled OLS pretends it
+isn't, which I wanted to actually fix and not just hand-wave about.
 
-The headline change is **swapping pooled OLS for multilevel
-mixed-effects models with within / between person decomposition**. On the
-same synthetic data the prototype used, that single change flips one of
-the prototype's "significant" findings to non-significant — see the
-*Why this matters* section below.
+Everything is synthetic. No participants, no clinical claim. I'm using it as a
+sandbox for the kind of pipeline I'd actually want to run on real EMA data
+later, plus the engineering around it (CLI, tests, CI, a report).
 
-> Synthetic data only. No real participants, no clinical claim. The
-> point is the methodology and the engineering around it.
+## If you only look at one thing
 
----
+Run `dpm compare`. It fits the original OLS models and the new mixed ones on
+the same dataset and prints them side by side. The lag analysis is the funniest
+case: pooled OLS gives `PrevStress → Compulsions` at p < .001, which sounds
+great. The within-person mixed model on the same rows gives p ≈ .60. The whole
+thing was between-person variance — anxious people just compulse more, so when
+you pool everyone you get a slope that doesn't actually exist within any
+individual. Standard story in EMA-land, but it's nice to see it land
+numerically on a dataset that's small enough to read.
 
-## What's in here
-
-- **`dpm/data/`** — the original prototype's generator (preserved for
-  reproducibility) plus a richer multilevel generator with person-level
-  random intercepts, AR(1) within-person stress dynamics, and an
-  explicit causal DAG that drives every downstream check.
-- **`dpm/preprocess.py`** — cleaning, time features, high/low compulsion
-  grouping, and Hamaker-style within/between decomposition of every
-  time-varying predictor.
-- **`dpm/analysis/`** — descriptives + ICCs, mixed-effects equivalents
-  for every model the prototype ran, multi-lag dynamic regression in
-  both directions, cluster bootstrap CIs, leave-one-participant-out
-  sensitivity, and simulation-based power.
-- **`dpm/viz/`** — saved-to-disk plots (circadian, group comparison,
-  scatter, coefficient forest, lag profile, power heatmap) plus a DAG
-  renderer that reads the same causal-graph constant the simulator
-  uses, so the picture can never drift from the code.
-- **`dpm/legacy.py`** — re-runs the prototype's OLS *and* the new mixed
-  models on the same legacy seed and prints the deltas. The most
-  honest summary of what this rewrite changed.
-- **`dpm/report.py`** — assembles a single `REPORT.md` from every
-  artefact the pipeline produces.
-- **`dashboard/app.py`** — Streamlit dashboard that refits the mixed
-  models live as you drag sliders on the simulator config.
-- **`tests/`** — pytest suite covering data shape, preprocessing
-  invariants, descriptive stats, and that the mixed models recover the
-  signs the DGP specifies.
-- **`.github/workflows/ci.yml`** — lints, tests, and runs the whole
-  pipeline end-to-end on every push; uploads the `results/` folder as
-  an artifact.
-
----
-
-## Why this matters
-
-The prototype's lag analysis fits a pooled OLS:
-
-```
-Compulsions ~ PrevStress
-```
-
-with `PrevStress` being each person's lag-1 stress, treated as a
-single 360-row IID dataset. On the original seed it reports:
-
-```
-                    beta     se      p
-Intercept          0.337  0.285  0.238
-PrevStress         0.441  0.057  0.000   ← "highly significant"
-```
-
-But the same legacy data, fit as a within-centred mixed model with a
-random intercept per participant, gives:
-
-```
-                    beta     se      p
-Intercept          2.461  0.256  0.000
-Stress_within      0.391  0.121  0.001
-PrevStress_within -0.064  0.121  0.595   ← gone
-```
-
-The "previous stress predicts compulsions" effect was almost entirely
-between-person variance: stressy people compulse more, so a pooled
-slope picks up the cross-section even though there's no within-person
-lag dynamic. Once you let each person be their own baseline, the
-prediction disappears. That's the standard EMA failure mode the
-prototype was reproducing, and it's exactly what this repo fixes.
-
-Run `dpm compare` to reproduce that table on your machine.
-
----
-
-## Quickstart
+## Running it
 
 ```bash
-git clone …/digital-phenotyping-mock
+git clone …
 cd digital-phenotyping-mock
-make setup        # creates .venv, installs the package + dev deps
-make run          # simulate -> preprocess -> models -> bootstrap -> figures -> REPORT.md
-make compare      # prototype OLS vs new MixedLM on legacy data
-make dashboard    # streamlit playground
+make setup       # venv + install
+make run         # full pipeline, writes results/
+make compare     # OLS vs Mixed side-by-side
+make dashboard   # streamlit thing for poking at params
 make test
 ```
 
-Or without make:
+Without make:
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev,dashboard]"
-dpm run --n 30 --days 7 --boot 500 --power
+dpm run
 ```
 
-After `dpm run`, open `results/REPORT.md` for the assembled analysis.
+After `dpm run`, `results/REPORT.md` ties everything together. There's also
+plain text + CSVs + PNGs in `results/` if you want individual pieces.
 
----
+## Layout
+
+- `src/dpm/data/` — the original generator (kept verbatim so the legacy
+  numbers still reproduce) and a richer one with person-level random effects
+  and AR(1) stress
+- `src/dpm/preprocess.py` — cleaning, time features, group assignment,
+  within/between centering of the time-varying variables
+- `src/dpm/analysis/` — mixed-effects models, multi-lag analysis, descriptive
+  stats and ICCs, cluster bootstrap, leave-one-out, simulation-based power
+- `src/dpm/viz/` — plots that save to disk, and the DAG drawing for the
+  simulator's causal structure
+- `src/dpm/legacy.py` — the side-by-side comparison module
+- `src/dpm/pipeline.py`, `src/dpm/cli.py` — pipeline + `dpm` CLI
+- `dashboard/app.py` — streamlit playground
+- `tests/` — pytest suite
+- `.github/workflows/ci.yml` — runs lint, tests, and the pipeline on push
 
 ## CLI
 
 ```
-dpm simulate   write synthetic dataset (v2 generator)
-dpm describe   quick pooled correlations + ICC table for an existing CSV
-dpm run        full reanalysis pipeline; writes results/ + REPORT.md
-dpm compare    side-by-side prototype OLS vs new MixedLM on legacy seed
-dpm power      run only the simulation-based power grid
-dpm report     re-stitch REPORT.md from existing results/ files
-dpm --version  print the package version and exit
+dpm simulate    write a synthetic dataset
+dpm describe    pooled correlations + ICC for an existing CSV
+dpm run         the full pipeline
+dpm compare     prototype OLS vs new mixed model on the same data
+dpm power       just the power grid (slow)
+dpm report      rebuild REPORT.md from existing results/
 ```
 
-`dpm run --help` (or `python -m dpm run --help`) for all options.
+`dpm <command> --help` for options. `python -m dpm` works the same as `dpm`
+if the entry point isn't on your PATH.
 
----
+## Some honest caveats
 
-## Methodology
+A few things I won't pretend are perfect:
 
-### Data-generating model
-
-The v2 simulator has an explicit multilevel structure (see
-`CAUSAL_DAG` in `dpm/data/generate.py`):
-
-- A correlated person-level latent "anxious-trait" pushes stress up,
-  outside-time down, and compulsions up.
-- Each outcome also has its own residual person intercept.
-- Stress within a person follows an AR(1) circadian process.
-- Compulsions are Poisson with mean depending on current stress,
-  lag-1 stress, and outside-time, all relative to the person's own
-  baseline.
-
-The DAG is rendered automatically (`results/figures/dag.png`) and
-embedded in the auto-generated report.
-
-### Models
-
-For every model the prototype ran with pooled OLS, the reanalysis fits
-a `statsmodels.MixedLM` with a random intercept per participant and
-splits every time-varying predictor into within- and between-person
-components. The within coefficient is the actual within-person effect
-(the one a longitudinal claim should be based on); the between
-coefficient is the cross-sectional relationship.
-
-For inference, slopes are accompanied by a **cluster bootstrap**
-(resampling participants, not rows) — the right CI when N (people) is
-small and within-person observations are correlated. Sensitivity to
-individual participants is checked with leave-one-out refits.
-
-### Power
-
-`dpm.analysis.power.run_power_grid` re-runs the same generative process
-across a grid of `(N participants, days, true slope)` and records the
-proportion of fits that detect the effect at α=.05 — separately for
-the within and between coefficients. Closes the loop between the
-simulator and the inferential machinery and gives a defensible
-prospective number for a follow-up real study.
-
----
-
-## Tests + CI
-
-```
-tests/test_data.py         shape, determinism, between-person variance
-tests/test_preprocess.py   within/between split invariants
-tests/test_analysis.py     ICC bounds, sign-recovery for mixed models, lag-feature creation
-```
-
-GitHub Actions runs `ruff check`, the test suite, and the end-to-end
-pipeline on every push, uploading `results/` as a downloadable
-artifact.
-
----
-
-## What was wrong with the prototype
-
-The prototype is **not** terrible — it's a reasonable first pass for
-someone learning statsmodels. The issues are:
-
-1. **Independence assumption.** 360 observations from 10 people are
-   not 360 independent rows; pooled OLS understates uncertainty for
-   any effect that varies between people.
-2. **No within/between decomposition.** A pooled slope on a
-   time-varying predictor mixes the cross-sectional and longitudinal
-   effects; they can have different signs.
-3. **`plt.show()` everywhere.** Notebook-only — nothing to commit, no
-   record of what was plotted.
-4. **Single-lag, single-direction lag analysis.** Lag-1 OLS doesn't
-   detect anything except a small AR effect, and doesn't sanity-check
-   the implied causal direction.
-5. **No tests, no CI, no config, no report.** Hard to reproduce, hard
-   to verify, hard to change without breaking.
-
-The rewrite addresses all five.
-
----
-
-## Limitations
-
-- Synthetic only. The whole exercise is "do I trust the inference
-  machinery given a known DGP?", not "is this clinically true?".
-- MixedLM via `statsmodels` is REML-only and doesn't natively give
-  Poisson / binomial families. For real compulsion-count data,
-  GLMM (lme4 in R or `glmmTMB`) would be a better fit.
-- Cluster bootstrap with very small N (e.g. 5) has known coverage
-  issues. Wild cluster bootstrap would be a strict improvement.
-- The power analysis re-uses the same DGP that the analysis was
-  developed against, so its numbers are best read as "for *this*
-  generative model" rather than as oracle truth.
-
----
+- The power analysis uses the same DGP the analysis was written against, so
+  the numbers are calibrated against my own simulator, not reality. Read them
+  as a sanity check on the inferential machinery, not as something you'd put
+  in a grant.
+- `statsmodels.MixedLM` is REML-only and doesn't natively do Poisson, which
+  is what you'd really want for the compulsion counts. For real data I'd
+  probably reach for `lme4` or `glmmTMB` in R. I stayed in Python here because
+  it kept things in one language and the continuous-ish outcomes (stress,
+  outside-time) carry most of the story anyway.
+- Cluster bootstrap with small N has known coverage issues. Wild cluster
+  bootstrap would be a strict improvement. I didn't get there.
+- The original prototype had a couple of Jupyter notebooks. I didn't port
+  them — the saved figures and the generated report cover the same ground
+  and are easier to keep in sync.
 
 ## License
 
